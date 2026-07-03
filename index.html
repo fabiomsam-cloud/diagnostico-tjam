@@ -555,9 +555,9 @@ src="https://www.facebook.com/tr?id=639941435037052&ev=PageView&noscript=1"
    ==================================================================== */
 const CHECKOUT_VIP_URL = "https://hub.la/r/CfZdCJeQQLOQqQDpMaiW"; // link do checkout do Plano de Estudos TJ-AM (Hubla)
 const LEAD_WEBHOOK_URL = ""; // TODO: endpoint do CRM/n8n pra receber o lead do TJ-AM. Vazio = não envia.
-const VTURB_PLAYER_ID = ""; // TODO: id do player Vturb/ConverteAI da VSL do TJ-AM
-const VTURB_SCRIPT_SRC = ""; // TODO: script do player Vturb da VSL do TJ-AM
-const BUTTON_DELAY_SECONDS = 105; // botão "Quero meu diagnóstico" libera em 1:45 do vídeo (105s)
+const VTURB_SDK_SRC = "https://scripts.converteai.net/lib/js/smartplayer-wc/v4/sdk.js"; // SDK do player Vturb/ConverteAI
+const VTURB_EMBED_HTML = `<div id="ifr_6a48192d404510820c78c94d_wrapper" style="margin: 0 auto; width: 100%;"><div style="position: relative; padding: 56.25% 0 0 0;" id="ifr_6a48192d404510820c78c94d_aspect"><iframe frameborder="0" allowfullscreen src="about:blank" id="ifr_6a48192d404510820c78c94d" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%;" referrerpolicy="origin" onload="this.onload=null,this.src='https://scripts.converteai.net/98f98845-02a5-4e75-a39a-bbafedfa3212/players/6a48192d404510820c78c94d/v4/embed.html'+(location.search||'?')+'&vl='+encodeURIComponent(location.href)"></iframe></div></div>`; // embed da VSL do TJ-AM (ConverteAI). Vazio = mostra placeholder.
+const BUTTON_DELAY_SECONDS = 75; // botão "Quero meu diagnóstico" libera em 1:15 do vídeo (75s)
 
 /* ==================================================================== */
 const QUESTIONS = [
@@ -678,11 +678,13 @@ function showVideoScreen(){
   document.getElementById('videoNome').textContent = first ? (', ' + first) : '';
 
   const frame = document.getElementById('videoFrame');
-  if(VTURB_PLAYER_ID && !frame.dataset.loaded){
-    frame.innerHTML = `<vturb-smartplayer id="${VTURB_PLAYER_ID}" style="display:block;margin:0 auto;width:100%;"></vturb-smartplayer>`;
-    var vs = document.createElement('script');
-    vs.src = VTURB_SCRIPT_SRC; vs.async = true;
-    document.head.appendChild(vs);
+  if(VTURB_EMBED_HTML && !frame.dataset.loaded){
+    frame.innerHTML = VTURB_EMBED_HTML;
+    if(VTURB_SDK_SRC && !document.querySelector('script[src="'+VTURB_SDK_SRC+'"]')){
+      var vs = document.createElement('script');
+      vs.src = VTURB_SDK_SRC; vs.async = true;
+      document.head.appendChild(vs);
+    }
     frame.dataset.loaded = '1';
   }
 
